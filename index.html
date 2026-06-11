@@ -1,0 +1,1244 @@
+html
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pour toi</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0F0B0F;
+  --bg2: #1A141A;
+  --bg3: #231B23;
+  --line: rgba(255,255,255,0.08);
+  --line-hover: rgba(255,255,255,0.18);
+  --cream: #F5F0E8;
+  --cream-dim: rgba(245,240,232,0.55);
+  --cream-faint: rgba(245,240,232,0.12);
+  --rose: #C4788A;
+  --rose-dim: rgba(196,120,138,0.25);
+  --rose-faint: rgba(196,120,138,0.08);
+}
+
+html { height: 100%; }
+
+body {
+  background: var(--bg);
+  font-family: 'Inter', sans-serif;
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.screen {
+  display: none;
+  min-height: 100svh;
+}
+.screen.active { display: flex; flex-direction: column; }
+
+#s-hero {
+  justify-content: center;
+  align-items: center;
+  padding: 48px 32px;
+  text-align: center;
+  position: relative;
+}
+
+.hero-eyebrow {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 0.3s forwards;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 9vw, 52px);
+  font-weight: 300;
+  line-height: 1.25;
+  color: var(--cream);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.5s forwards;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--cream-dim);
+}
+
+.hero-message {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.75;
+  color: var(--cream-dim);
+  max-width: 320px;
+  margin: 0 auto 48px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.8s forwards;
+}
+
+.typewriter-wrap {
+  display: inline-block;
+  position: relative;
+}
+.typewriter-cursor {
+  display: inline-block;
+  width: 1.5px;
+  height: 1em;
+  background: var(--rose);
+  vertical-align: text-bottom;
+  margin-left: 2px;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.hero-cta {
+  opacity: 0;
+  animation: fadeUp 0.6s ease 1.6s forwards;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--cream);
+  color: var(--bg);
+  border: none;
+  border-radius: 2px;
+  padding: 15px 32px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.btn-primary:hover {
+  background: var(--rose);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.btn-primary .arrow {
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+.btn-primary:hover .arrow { transform: translateX(4px); }
+
+#s-venue {
+  flex-direction: column;
+  padding: 52px 24px 40px;
+}
+
+.section-header {
+  margin-bottom: 40px;
+}
+
+.section-tag {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--rose);
+  display: block;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 1.3;
+  color: var(--cream);
+}
+
+.section-title em {
+  font-style: italic;
+  color: var(--cream-dim);
+}
+
+.venue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-top: 1px solid var(--line);
+  flex: 1;
+}
+
+.venue-item {
+  display: flex;
+  align-items: center;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.venue-item::before {
+  content: '';
+  position: absolute;
+  left: -24px; right: -24px;
+  top: 0; bottom: 0;
+  background: var(--rose-faint);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.venue-item:hover::before,
+.venue-item.selected::before {
+  opacity: 1;
+}
+
+.venue-item.selected { border-color: rgba(196,120,138,0.35); }
+
+.venue-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12px;
+  color: var(--rose);
+  width: 28px;
+  flex-shrink: 0;
+  font-style: italic;
+  position: relative;
+  z-index: 1;
+}
+
+.venue-info {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.venue-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--cream);
+  display: block;
+  margin-bottom: 3px;
+  transition: color 0.2s;
+}
+
+.venue-sub {
+  font-size: 12px;
+  color: var(--cream-dim);
+  font-weight: 300;
+  letter-spacing: 0.3px;
+}
+
+.venue-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--line-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.venue-item.selected .venue-check {
+  background: var(--rose);
+  border-color: var(--rose);
+}
+
+.venue-item.selected .venue-check::after {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: white;
+}
+
+.venue-emoji-inline {
+  font-size: 18px;
+  margin-right: 14px;
+  position: relative;
+  z-index: 1;
+  filter: grayscale(0.4);
+  transition: filter 0.2s;
+}
+
+.venue-item.selected .venue-emoji-inline,
+.venue-item:hover .venue-emoji-inline { filter: grayscale(0); }
+
+.custom-venue-wrapper {
+  display: none;
+  padding: 0 0 20px 0;
+  animation: fadeUp 0.3s ease forwards;
+}
+.custom-venue-wrapper.visible {
+  display: block;
+}
+
+.custom-venue-input {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 14px 16px;
+  color: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  transition: all 0.2s;
+  outline: none;
+}
+.custom-venue-input:focus {
+  border-color: var(--rose);
+  background: var(--bg3);
+}
+.custom-venue-input::placeholder {
+  color: var(--cream-dim);
+  font-style: italic;
+}
+
+.bottom-action {
+  padding-top: 32px;
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--cream-dim);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.2s;
+  padding: 0;
+}
+
+.btn-text:hover { color: var(--cream); }
+.btn-text:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.btn-text .arrow-r { transition: transform 0.2s; }
+.btn-text:hover:not(:disabled) .arrow-r { transform: translateX(4px); }
+
+#s-calendar {
+  flex-direction: column;
+  padding: 52px 24px 40px;
+}
+
+.cal-nav-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+
+.cal-month-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--cream);
+}
+
+.cal-arrow {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--cream-dim);
+  width: 36px; height: 36px;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.cal-arrow:hover { border-color: var(--line-hover); color: var(--cream); }
+
+.cal-days-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 8px;
+}
+.cal-day-hdr {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  padding: 8px 0;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  flex: 1;
+  margin-bottom: 32px;
+}
+
+.cal-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--cream);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.cal-cell:hover:not(.past):not(.empty) {
+  background: var(--cream-faint);
+}
+
+.cal-cell.past { color: rgba(245,240,232,0.2); cursor: default; }
+.cal-cell.empty { cursor: default; }
+
+.cal-cell.today { color: var(--rose); }
+.cal-cell.today::after {
+  content: '';
+  position: absolute;
+  bottom: 3px; left: 50%;
+  transform: translateX(-50%);
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--rose);
+}
+
+.cal-cell.selected {
+  background: var(--rose);
+  color: white;
+  font-weight: 500;
+}
+.cal-cell.selected::after { display: none; }
+
+.selected-date-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--cream-dim);
+  min-height: 24px;
+  margin-bottom: 24px;
+}
+
+.time-picker {
+  display: none;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 32px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.time-picker.visible { display: flex; }
+
+.time-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.time-col-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--rose);
+  font-weight: 500;
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  text-align: center;
+}
+
+.time-separator {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  color: var(--cream-dim);
+  padding: 0 2px;
+  line-height: 1;
+  margin-top: 4px;
+  align-self: center;
+}
+
+.time-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 8px 0;
+  gap: 2px;
+  max-height: 148px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.time-scroll::-webkit-scrollbar { display: none; }
+
+.time-opt {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--cream-dim);
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.15s;
+  width: 100%;
+  text-align: center;
+}
+.time-opt:hover { color: var(--cream); background: var(--cream-faint); }
+.time-opt.selected { color: var(--cream); font-weight: 400; background: var(--rose-faint); }
+
+.selected-date-label span { color: var(--cream); }
+
+#s-email {
+  justify-content: center;
+  align-items: center;
+  padding: 48px 32px;
+  text-align: center;
+}
+
+.email-form {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.email-input-group {
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.email-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  margin-bottom: 10px;
+}
+
+.email-input-wrapper {
+  position: relative;
+}
+
+.email-input {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 14px 16px;
+  color: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  transition: all 0.2s;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.email-input:focus {
+  border-color: var(--rose);
+  background: var(--bg3);
+}
+
+.email-input::placeholder {
+  color: var(--cream-dim);
+  font-style: italic;
+}
+
+.email-hint {
+  font-size: 10px;
+  color: var(--cream-dim);
+  margin-top: 8px;
+  font-style: italic;
+  opacity: 0.6;
+  letter-spacing: 0.3px;
+}
+
+.email-info {
+  font-size: 13px;
+  color: var(--cream-dim);
+  line-height: 1.6;
+  margin-bottom: 32px;
+  font-style: italic;
+}
+
+.email-error {
+  color: var(--rose);
+  font-size: 11px;
+  margin-top: 8px;
+  display: none;
+}
+
+.email-sending {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--cream-dim);
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-top: 16px;
+}
+.email-sending.visible { display: flex; }
+
+.loading-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--rose);
+  animation: pulse 1s ease-in-out infinite;
+}
+.loading-dot:nth-child(2) { animation-delay: 0.2s; }
+.loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+#s-confirm {
+  justify-content: center;
+  align-items: center;
+  padding: 48px 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.confirm-badge {
+  width: 48px;
+  height: 1px;
+  background: var(--rose);
+  margin: 0 auto 40px;
+}
+
+.confirm-pre {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--rose);
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.confirm-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(38px, 10vw, 56px);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--cream);
+  margin-bottom: 40px;
+}
+
+.confirm-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 48px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 24px 0;
+}
+
+.detail-row {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.detail-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  font-weight: 500;
+  width: 64px;
+  flex-shrink: 0;
+}
+
+.detail-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--cream);
+}
+
+.confirm-note {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--cream-dim);
+  line-height: 1.65;
+  max-width: 280px;
+  margin: 0 auto 28px;
+}
+
+.confirm-final {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--rose);
+  letter-spacing: 0.5px;
+  max-width: 260px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+#confirm-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.back-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  margin-bottom: 36px;
+  padding: 0;
+  transition: color 0.2s;
+}
+.back-nav:hover { color: var(--cream); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.anim-in {
+  animation: fadeUp 0.5s ease forwards;
+}
+
+.screen.active > * {
+  animation: fadeUp 0.45s ease forwards;
+}
+
+.dot-divider {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--rose);
+  margin: 36px auto;
+  opacity: 0.6;
+}
+</style>
+</head>
+<body>
+
+<div class="screen active" id="s-hero">
+  <div class="hero-eyebrow">Un message pour toi</div>
+  <div class="hero-title">
+    <span class="typewriter-wrap">
+      <span id="tw-text"></span><span class="typewriter-cursor" id="tw-cursor"></span>
+    </span>
+  </div>
+  <p class="hero-message" id="hero-msg"></p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="goTo('venue')">
+      Continuer <span class="arrow">→</span>
+    </button>
+  </div>
+</div>
+
+<div class="screen" id="s-venue">
+  <div class="section-header">
+    <span class="section-tag">On sort ensemble ?</span>
+    <h2 class="section-title">Qu'est-ce qui<br>te ferait <em>plaisir ?</em></h2>
+  </div>
+
+  <div class="venue-list">
+    <div class="venue-item" onclick="pickVenue(this,'Sushi','Dîner japonais, juste nous deux')">
+      <span class="venue-emoji-inline">🍣</span>
+      <span class="venue-num">i.</span>
+      <div class="venue-info">
+        <span class="venue-name">Sushi</span>
+        <span class="venue-sub">Dîner japonais, juste nous deux</span>
+      </div>
+      <div class="venue-check"></div>
+    </div>
+    <div class="venue-item" onclick="pickVenue(this,'Glace','Balade et une boule de trop')">
+      <span class="venue-emoji-inline">🍦</span>
+      <span class="venue-num">ii.</span>
+      <div class="venue-info">
+        <span class="venue-name">Glace</span>
+        <span class="venue-sub">Balade et une boule de trop</span>
+      </div>
+      <div class="venue-check"></div>
+    </div>
+    <div class="venue-item" onclick="pickVenue(this,'Cinéma','Un film, le noir, et toi')">
+      <span class="venue-emoji-inline">🎬</span>
+      <span class="venue-num">iii.</span>
+      <div class="venue-info">
+        <span class="venue-name">Cinéma</span>
+        <span class="venue-sub">Un film, le noir, et toi</span>
+      </div>
+      <div class="venue-check"></div>
+    </div>
+    <div class="venue-item" id="venue-custom" onclick="pickCustomVenue()">
+      <span class="venue-emoji-inline">✨</span>
+      <span class="venue-num">iv.</span>
+      <div class="venue-info">
+        <span class="venue-name">Autre...</span>
+        <span class="venue-sub">Propose ce qui te fait envie</span>
+      </div>
+      <div class="venue-check"></div>
+    </div>
+  </div>
+
+  <div class="custom-venue-wrapper" id="custom-venue-wrapper">
+    <input type="text" class="custom-venue-input" id="custom-venue-input" placeholder="Écris ton idée..." maxlength="40" autocorrect="off" autocapitalize="none">
+  </div>
+
+  <div class="bottom-action">
+    <button class="btn-text" id="btn-venue-next" disabled onclick="goTo('calendar')">
+      Choisir une date <span class="arrow-r">→</span>
+    </button>
+  </div>
+</div>
+
+<div class="screen" id="s-calendar">
+  <button class="back-nav" onclick="goTo('venue')">← Retour</button>
+  <div class="section-header">
+    <span class="section-tag">Quand es-tu libre ?</span>
+  </div>
+  <div class="cal-nav-header">
+    <button class="cal-arrow" onclick="changeMonth(-1)">‹</button>
+    <div class="cal-month-title" id="cal-title"></div>
+    <button class="cal-arrow" onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="cal-days-row">
+    <div class="cal-day-hdr">Lu</div><div class="cal-day-hdr">Ma</div><div class="cal-day-hdr">Me</div><div class="cal-day-hdr">Je</div><div class="cal-day-hdr">Ve</div><div class="cal-day-hdr">Sa</div><div class="cal-day-hdr">Di</div>
+  </div>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="selected-date-label" id="date-label">Sélectionne un jour</div>
+  <div class="time-picker" id="time-picker">
+    <div class="time-col">
+      <div class="time-col-label">Heure</div>
+      <div class="time-scroll" id="hours-scroll"></div>
+    </div>
+    <div class="time-separator">:</div>
+    <div class="time-col">
+      <div class="time-col-label">Min</div>
+      <div class="time-scroll" id="mins-scroll"></div>
+    </div>
+  </div>
+  <div class="bottom-action">
+    <button class="btn-text" id="btn-cal-next" disabled onclick="goTo('email')">
+      Continuer <span class="arrow-r">→</span>
+    </button>
+  </div>
+</div>
+
+<div class="screen" id="s-email">
+  <button class="back-nav" onclick="goTo('calendar')">← Retour</button>
+  <div class="section-header">
+    <span class="section-tag">Dernière étape</span>
+    <h2 class="section-title">Ton <em>email</em><br>pour le récap'</h2>
+  </div>
+  <div class="email-form">
+    <div class="email-input-group">
+      <label class="email-label" for="email-input">Ton adresse email</label>
+      <div class="email-input-wrapper">
+        <!-- FIX: type="email" au lieu de type="text" + suppression inputmode redondant -->
+        <!-- FIX: autocorrect/autocapitalize/spellcheck pour éviter les bugs Safari -->
+        <input
+          type="email"
+          class="email-input"
+          id="email-input"
+          placeholder="prenom@gmail.com"
+          autocomplete="email"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+      </div>
+      <div class="email-hint">Entre ton adresse email complète</div>
+      <div class="email-error" id="email-error">Entre une adresse email valide</div>
+    </div>
+    <p class="email-info">
+      Tu recevras un email avec tous les détails.<br>
+      Moi aussi, pour ne pas oublier 🌙
+    </p>
+    <button class="btn-primary" id="btn-send-email" onclick="sendEmail()">
+      Confirmer et envoyer <span class="arrow">→</span>
+    </button>
+    <div class="email-sending" id="email-sending">
+      <div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div>
+      Envoi en cours...
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s-confirm">
+  <canvas id="confirm-canvas"></canvas>
+  <div class="confirm-badge"></div>
+  <div class="confirm-pre">C'est noté</div>
+  <div class="confirm-title">À très<br>bientôt.</div>
+  <div class="confirm-details">
+    <div class="detail-row"><span class="detail-label">Lieu</span><span class="detail-value" id="c-venue">—</span></div>
+    <div class="detail-row"><span class="detail-label">Date</span><span class="detail-value" id="c-date">—</span></div>
+    <div class="detail-row"><span class="detail-label">Heure</span><span class="detail-value" id="c-time">—</span></div>
+    <div class="detail-row"><span class="detail-label">Avec</span><span class="detail-value">Moi 🌙</span></div>
+  </div>
+  <p class="confirm-note" id="c-note"></p>
+  <p class="confirm-final" id="c-final"></p>
+</div>
+
+<script>
+const EMAILJS_PUBLIC_KEY = 'UDLPQYmHd-i6hAdLQ';
+const EMAILJS_SERVICE_ID = 'service_5y6jtpl';
+const EMAILJS_TEMPLATE_HER = 'template_ibsnwru';
+const EMAILJS_TEMPLATE_YOU = 'template_i4nvv4l';
+const YOUR_EMAIL = 'mohs49850@gmail.com';
+
+emailjs.init(EMAILJS_PUBLIC_KEY);
+
+let chosenVenue = null;
+let chosenDate = null;
+let chosenHour = null;
+let chosenMin = '00';
+let calY, calM;
+let userEmail = '';
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'calendar') initCalendar();
+  if (id === 'confirm') buildConfirm();
+}
+
+const LINE1 = "J'ai quelque chose\nà te dire.";
+const HERO_MSG = "J'aimerais qu'on passe un moment ensemble — juste toi et moi. Pas grand chose, juste une soirée qui comptera.";
+
+function runTypewriter() {
+  const el = document.getElementById('tw-text');
+  const msgEl = document.getElementById('hero-msg');
+  let i = 0;
+  const chars = LINE1.split('');
+  function tick() {
+    if (i < chars.length) {
+      el.textContent += chars[i] === '\n' ? '\n' : chars[i];
+      if (chars[i] === '\n') el.style.whiteSpace = 'pre-line';
+      i++;
+      setTimeout(tick, 55 + Math.random() * 40);
+    } else {
+      document.getElementById('tw-cursor').style.display = 'none';
+      setTimeout(() => {
+        msgEl.style.opacity = '0';
+        msgEl.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+        msgEl.style.transform = 'translateY(12px)';
+        msgEl.textContent = HERO_MSG;
+        requestAnimationFrame(() => {
+          msgEl.style.opacity = '1';
+          msgEl.style.transform = 'translateY(0)';
+          msgEl.style.animation = 'none';
+        });
+      }, 300);
+    }
+  }
+  setTimeout(tick, 900);
+}
+
+runTypewriter();
+
+function pickVenue(el, name, sub) {
+  document.querySelectorAll('.venue-item').forEach(v => v.classList.remove('selected'));
+  el.classList.add('selected');
+  chosenVenue = name;
+  document.getElementById('btn-venue-next').disabled = false;
+  document.getElementById('custom-venue-wrapper').classList.remove('visible');
+  document.getElementById('custom-venue-input').value = '';
+}
+
+function pickCustomVenue() {
+  document.querySelectorAll('.venue-item').forEach(v => v.classList.remove('selected'));
+  document.getElementById('venue-custom').classList.add('selected');
+  chosenVenue = null;
+  document.getElementById('btn-venue-next').disabled = true;
+  document.getElementById('custom-venue-wrapper').classList.add('visible');
+  document.getElementById('custom-venue-input').focus();
+}
+
+const FR_MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const FR_DAYS_LONG = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+
+function initCalendar() {
+  if (calY) return;
+  const now = new Date();
+  calY = now.getFullYear();
+  calM = now.getMonth();
+  renderCal();
+}
+
+function changeMonth(d) {
+  calM += d;
+  if (calM < 0) { calM = 11; calY--; }
+  if (calM > 11) { calM = 0; calY++; }
+  renderCal();
+}
+
+function renderCal() {
+  document.getElementById('cal-title').textContent = FR_MONTHS[calM] + ' ' + calY;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const first = new Date(calY, calM, 1);
+  let dow = first.getDay(); if (dow === 0) dow = 7;
+  const total = new Date(calY, calM + 1, 0).getDate();
+  for (let i = 1; i < dow; i++) {
+    const c = document.createElement('div');
+    c.className = 'cal-cell empty';
+    grid.appendChild(c);
+  }
+  for (let d = 1; d <= total; d++) {
+    const c = document.createElement('div');
+    const date = new Date(calY, calM, d);
+    let cls = 'cal-cell';
+    if (date < today) cls += ' past';
+    else if (date.getTime() === today.getTime()) cls += ' today';
+    if (chosenDate && date.getTime() === chosenDate.getTime()) cls += ' selected';
+    c.className = cls;
+    c.textContent = d;
+    if (date >= today) {
+      c.addEventListener('click', () => selectDay(new Date(calY, calM, d)));
+    }
+    grid.appendChild(c);
+  }
+}
+
+function selectDay(date) {
+  chosenDate = date;
+  chosenHour = null;
+  renderCal();
+  const dow = date.getDay();
+  const dayName = FR_DAYS_LONG[dow === 0 ? 6 : dow - 1];
+  const label = dayName + ' ' + date.getDate() + ' ' + FR_MONTHS[date.getMonth()].toLowerCase();
+  document.getElementById('date-label').innerHTML = '<span>' + label.charAt(0).toUpperCase() + label.slice(1) + '</span>';
+  buildTimePicker();
+  document.getElementById('time-picker').classList.add('visible');
+  document.getElementById('btn-cal-next').disabled = true;
+}
+
+function buildTimePicker() {
+  const hScroll = document.getElementById('hours-scroll');
+  const mScroll = document.getElementById('mins-scroll');
+  hScroll.innerHTML = '';
+  mScroll.innerHTML = '';
+  for (let h = 8; h <= 23; h++) {
+    const el = document.createElement('div');
+    el.className = 'time-opt' + (chosenHour === h ? ' selected' : '');
+    el.textContent = String(h).padStart(2,'0');
+    el.addEventListener('click', () => {
+      chosenHour = h;
+      document.querySelectorAll('#hours-scroll .time-opt').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      checkTimeReady();
+    });
+    hScroll.appendChild(el);
+  }
+  ['00','15','30','45'].forEach(m => {
+    const el = document.createElement('div');
+    el.className = 'time-opt' + (chosenMin === m ? ' selected' : '');
+    el.textContent = m;
+    el.addEventListener('click', () => {
+      chosenMin = m;
+      document.querySelectorAll('#mins-scroll .time-opt').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      checkTimeReady();
+    });
+    mScroll.appendChild(el);
+  });
+  const defaultMin = mScroll.querySelector('.time-opt.selected');
+  if (defaultMin) defaultMin.scrollIntoView({ block: 'center' });
+}
+
+function checkTimeReady() {
+  document.getElementById('btn-cal-next').disabled = chosenHour === null;
+}
+
+// FIX : regex standard, couvre tous les formats valides
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+}
+
+function getFormattedDate() {
+  if (!chosenDate) return '';
+  const dow = chosenDate.getDay();
+  const dayName = FR_DAYS_LONG[dow === 0 ? 6 : dow - 1];
+  return dayName.charAt(0).toUpperCase() + dayName.slice(1) + ' ' +
+         chosenDate.getDate() + ' ' +
+         FR_MONTHS[chosenDate.getMonth()];
+}
+
+function getFormattedTime() {
+  if (chosenHour === null) return '';
+  return String(chosenHour).padStart(2,'0') + 'h' + chosenMin;
+}
+
+async function sendEmail() {
+  const emailInput = document.getElementById('email-input');
+  const errorEl = document.getElementById('email-error');
+  const sendBtn = document.getElementById('btn-send-email');
+  const sendingEl = document.getElementById('email-sending');
+
+  // FIX : trim + nettoyage des espaces insécables que Safari peut insérer
+  const rawEmail = emailInput.value.replace(/\s/g, '').trim();
+
+  if (rawEmail.length < 5) {
+    errorEl.textContent = 'Email trop court';
+    errorEl.style.display = 'block';
+    emailInput.style.borderColor = 'var(--rose)';
+    return;
+  }
+
+  if (!isValidEmail(rawEmail)) {
+    errorEl.textContent = 'Format email invalide. Ex: prenom@gmail.com';
+    errorEl.style.display = 'block';
+    emailInput.style.borderColor = 'var(--rose)';
+    return;
+  }
+
+  userEmail = rawEmail;
+  errorEl.style.display = 'none';
+  emailInput.style.borderColor = 'var(--line)';
+
+  sendBtn.style.display = 'none';
+  sendingEl.classList.add('visible');
+
+  const templateParams = {
+    to_email: userEmail,
+    your_email: YOUR_EMAIL,
+    venue: chosenVenue || '—',
+    date: getFormattedDate(),
+    time: getFormattedTime(),
+    note: NOTES[Math.floor(Math.random() * NOTES.length)],
+    final_message: FINALS[Math.floor(Math.random() * FINALS.length)]
+  };
+
+  try {
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_HER, templateParams);
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_YOU, templateParams);
+    goTo('confirm');
+  } catch (error) {
+    console.error('Erreur envoi email:', error);
+    sendingEl.classList.remove('visible');
+    sendBtn.style.display = 'inline-flex';
+    errorEl.textContent = 'Erreur envoi. Clique pour réessayer.';
+    errorEl.style.display = 'block';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const emailInput = document.getElementById('email-input');
+  if (emailInput) {
+    emailInput.addEventListener('input', function() {
+      const errorEl = document.getElementById('email-error');
+      const val = this.value.replace(/\s/g, '').trim();
+      if (isValidEmail(val)) {
+        errorEl.style.display = 'none';
+        this.style.borderColor = 'var(--line)';
+      }
+    });
+  }
+
+  const customInput = document.getElementById('custom-venue-input');
+  if (customInput) {
+    customInput.addEventListener('input', function() {
+      const val = this.value.trim();
+      if (val.length > 0) {
+        chosenVenue = val;
+        document.getElementById('btn-venue-next').disabled = false;
+      } else {
+        document.getElementById('btn-venue-next').disabled = true;
+      }
+    });
+  }
+});
+
+const NOTES = [
+  "Ce soir-là, le temps passera trop vite. C'est déjà une bonne raison d'en profiter.",
+  "Peu importe ce qu'on fait — c'est avec toi que ça compte.",
+  "Je me souviendrai de cette soirée bien longtemps.",
+];
+
+const FINALS = [
+  "J'ai hâte de te voir. 🌙",
+  "T'as rendu ma journée meilleure rien qu'en disant oui.",
+  "Plus que quelques jours à attendre.",
+];
+
+function buildConfirm() {
+  document.getElementById('c-venue').textContent = chosenVenue || '—';
+  document.getElementById('c-date').textContent = getFormattedDate() || '—';
+  document.getElementById('c-time').textContent = getFormattedTime() || '—';
+  document.getElementById('c-note').textContent = NOTES[Math.floor(Math.random() * NOTES.length)];
+  document.getElementById('c-final').textContent = FINALS[Math.floor(Math.random() * FINALS.length)];
+  startParticles();
+}
+
+function startParticles() {
+  const canvas = document.getElementById('confirm-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  const W = canvas.width, H = canvas.height;
+  const pts = Array.from({length: 28}, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 0.8 + Math.random() * 1.4,
+    vx: (-0.2 + Math.random() * 0.4),
+    vy: (-0.15 + Math.random() * 0.3),
+    a: 0.1 + Math.random() * 0.25
+  }));
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(196,120,138,${p.a})`;
+      ctx.fill();
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
+Terminé
